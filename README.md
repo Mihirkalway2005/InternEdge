@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/Prisma_7-2D3748?style=for-the-badge&logo=prisma&logoColor=white" alt="Prisma 7" />
   <img src="https://img.shields.io/badge/PostgreSQL-Neon-336791?style=for-the-badge&logo=postgresql&logoColor=white" alt="PostgreSQL" />
   <img src="https://img.shields.io/badge/BetterAuth-1.6-purple?style=for-the-badge" alt="BetterAuth" />
-  <img src="https://img.shields.io/badge/Groq_AI-Llama_3-F55036?style=for-the-badge" alt="Groq AI" />
+  <img src="https://img.shields.io/badge/Groq_AI-OpenAI--Compatible-F55036?style=for-the-badge" alt="Groq AI" />
   <img src="https://img.shields.io/badge/Vitest-Passing-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
 </p>
 
@@ -132,7 +132,7 @@ InternEdge is built on a **Deterministic-First, AI-Enriched** architectural patt
 ```
 
 ### Pure Deterministic Engines (`src/lib/engine/`)
-1. **`readiness.ts`**: Pure mathematical formula weighting 5 core dimensions into a normalized 0–100 score.
+1. **`readiness.ts`**: Pure mathematical formula weighting 7 core signals into a normalized 0–100 score (`resumeQuality` 30%, `skillCoverage` 20%, `projectSignal` 15%, `interviewAvg` 15%, `experienceSignal` 10%, `roadmapProgress` 5%, `applicationActivity` 5%).
 2. **`matching.ts`**: Weighted matching algorithm calculating title relevance, skill overlaps, work type, and location compatibility.
 3. **`skillgap.ts`**: Compares candidate skill sets against requirements and yields missing tech, weak areas, and priority recommendations.
 4. **`ats-heuristics.ts`**: Scans resume text structure, section headings, email/phone presence, action verbs, and quantifiable metrics without calling an LLM.
@@ -180,11 +180,15 @@ InternEdge/
 │   ├── InternEdge_Project_Presentation.md    # Markdown slide outline
 │   ├── InternEdge_Project_Report.docx        # Academic project report (Word)
 │   └── InternEdge_Project_Report.md          # Comprehensive technical report
-├── scripts/                   # Build and automation utilities
-│   ├── capture_screenshots.mjs # Automated Playwright browser screenshot script
-│   ├── build_full_report.py   # Python DOCX report generation script
-│   ├── generate_presentation.py # Python PPTX presentation generator
-│   └── generate_presentation_pdf.py # Presentation PDF exporter
+├── scripts/                   # Build, DB check, and automation utilities
+│   ├── capture_screenshots.mjs        # Automated Playwright browser screenshot script
+│   ├── dbcheck.mts                    # Database connectivity verification script
+│   ├── build_full_report.py           # Python DOCX report generation script
+│   ├── generate_report_markdown.py    # Markdown report generator
+│   ├── generate_presentation.py       # Python PPTX presentation generator
+│   ├── generate_presentation_markdown.py # Presentation Markdown outline generator
+│   ├── generate_presentation_pdf.py   # Presentation PDF exporter
+│   └── report_helpers.py              # Shared report formatting helpers
 ├── src/
 │   ├── app/
 │   │   ├── (auth)/            # Auth routes (login, signup, onboarding)
@@ -199,7 +203,7 @@ InternEdge/
 │   │   │   ├── profile/       # User profile and skills manager
 │   │   │   ├── resume/        # Resume upload & ATS diagnostic tool
 │   │   │   └── roadmap/       # Skill gap roadmaps & tasks
-│   │   ├── api/               # Secure REST API route handlers
+│   │   ├── api/               # Secure REST API route handlers (19 resource groups)
 │   │   ├── p/[slug]/          # Public student portfolio page
 │   │   ├── layout.tsx         # Root layout with Auth & Theme providers
 │   │   └── page.tsx           # Interactive keynote landing page
@@ -395,4 +399,4 @@ Contributions are welcome! Please follow these steps:
 
 ## 📄 License
 
-This project is licensed under the [MIT License](LICENSE).
+This project is intended to be distributed under the MIT License. Add a `LICENSE` file to the repository root before redistributing.

@@ -37,7 +37,10 @@ interface AuthContextType {
     password?: string,
     name?: string,
   ) => Promise<boolean>
-  signInSocial: (provider: "google" | "github") => Promise<void>
+  signInSocial: (
+    provider: "google" | "github",
+    callbackURL?: string,
+  ) => Promise<void>
   logout: () => void
 }
 
@@ -122,31 +125,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [],
   )
 
-  const signInSocial = useCallback(async (provider: "google" | "github") => {
-    setError(null)
-    try {
-      const res = await authClient.signIn.social({
-        provider,
-        callbackURL: "/dashboard",
-      })
-      if (res?.error) {
+  const signInSocial = useCallback(
+    async (provider: "google" | "github", callbackURL = "/dashboard") => {
+      setError(null)
+      try {
+        const res = await authClient.signIn.social({
+          provider,
+          callbackURL,
+        })
+        if (res?.error) {
+          setError(
+            res.error.message ||
+              `${provider} sign-in is not configured on this deployment.`,
+          )
+          return
+        }
+        if (res?.data?.url) {
+          window.location.href = res.data.url
+        }
+      } catch (err) {
         setError(
-          res.error.message ||
-            `${provider} sign-in is not configured on this deployment.`,
+          err instanceof Error
+            ? `${provider} sign-in is not available: ${err.message}`
+            : `${provider} sign-in is not configured`,
         )
-        return
       }
-      if (res?.data?.url) {
-        window.location.href = res.data.url
-      }
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? `${provider} sign-in is not available: ${err.message}`
-          : `${provider} sign-in is not configured`,
-      )
-    }
-  }, [])
+    },
+    [],
+  )
 
   const logout = useCallback(() => {
     authClient

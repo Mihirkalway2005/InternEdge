@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState } from "react"
+import React, { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useAuth } from "@/providers/AuthProvider"
@@ -20,8 +20,14 @@ export default function SignupPage() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [validationError, setValidationError] = useState<string | null>(null)
-  const { signUpEmail, isLoading, error, clearError } = useAuth()
+  const { user, signUpEmail, isLoading, error, clearError } = useAuth()
   const router = useRouter()
+
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.replace("/dashboard")
+    }
+  }, [isLoading, user, router])
 
   const validateForm = () => {
     if (!name || name.trim().length < 2) {

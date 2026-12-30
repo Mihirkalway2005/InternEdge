@@ -1,7 +1,7 @@
 "use client" /* Background ambient lighting */
-import React, { useState } from "react"
+import React, { Suspense, useEffect, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useAuth } from "@/providers/AuthProvider"
 import { InternEdgeLogo } from "@/components/brand/InternEdgeLogo"
 import {
@@ -13,20 +13,42 @@ import {
 } from "lucide-react"
 import { motion } from "framer-motion"
 
-export default function LoginPage() {
+function getSafeNextUrl(raw: string | null): string {
+  if (
+    !raw ||
+    !raw.startsWith("/") ||
+    raw.startsWith("//") ||
+    raw === "/login" ||
+    raw === "/signup"
+  ) {
+    return "/dashboard"
+  }
+  return raw
+}
+
+function LoginForm() {
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [validationError, setValidationError] = useState<string | null>(null)
-  const { signInEmail, signInSocial, isLoading, error, clearError } = useAuth()
+  const { user, signInEmail, signInSocial, isLoading, error, clearError } =
+    useAuth()
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const nextUrl = getSafeNextUrl(searchParams.get("next"))
+
+  useEffect(() => {
+    if (!isLoading && user) {
+      router.replace(nextUrl)
+    }
+  }, [isLoading, user, nextUrl, router])
 
   const validateForm = () => {
     if (!email || !email.includes("@") || !email.includes(".")) {
       setValidationError("Please enter a valid email address.")
       return false
     }
-    if (!password || password.length < 6) {
-      setValidationError("Password must be at least 6 characters long.")
+    if (!password || password.length < 8) {
+      setValidationError("Password must be at least 8 characters long.")
       return false
     }
     setValidationError(null)
@@ -40,13 +62,13 @@ export default function LoginPage() {
 
     const success = await signInEmail(email, password)
     if (success) {
-      router.push("/dashboard")
+      router.push(nextUrl)
     }
   }
 
   const handleSocialSignIn = async (provider: "google" | "github") => {
     clearError()
-    await signInSocial(provider)
+    await signInSocial(provider, nextUrl)
   }
 
   return (
@@ -184,5 +206,13 @@ export default function LoginPage() {
         </p>
       </motion.div>
     </div>
+  )
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={null}>
+      <LoginForm />
+    </Suspense>
   )
 }

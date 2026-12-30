@@ -14,12 +14,10 @@ const PROTECTED_PREFIXES = [
   "/onboarding",
 ]
 
-const AUTH_PAGES = ["/login", "/signup"]
-
 function hasSessionCookie(req: NextRequest): boolean {
   return Boolean(
-    req.cookies.get("better-auth.session_token") ||
-      req.cookies.get("__Secure-better-auth.session_token"),
+    req.cookies.get("better-auth.session_token")?.value ||
+      req.cookies.get("__Secure-better-auth.session_token")?.value,
   )
 }
 
@@ -41,7 +39,7 @@ export function middleware(req: NextRequest) {
     (p) => pathname === p || pathname.startsWith(`${p}/`),
   )
 
-  if (isProtected && !authed && pathname !== "/login") {
+  if (isProtected && !authed) {
     const url = req.nextUrl.clone()
     url.pathname = "/login"
     url.search = `?next=${encodeURIComponent(pathname + search)}`
